@@ -1,0 +1,32 @@
+# Cloudflare Containers configuration for SampleWebApp
+# Docs: https://developers.cloudflare.com/containers/
+#
+# Requires the Workers Paid plan and Containers enabled for the account.
+#
+# Deploy:  npx wrangler deploy       (needs a local Docker engine, it builds the image)
+# Local:   npx wrangler dev          (needs a local Docker engine)
+
+name = "sample-webapp"
+main = "src/index.ts"
+compatibility_date = "2026-11-18"
+upload_source_maps = true
+
+[observability]
+enabled = true
+
+# The ASP.NET Core image is built from the repository Dockerfile and listens on port 80.
+[[containers]]
+class_name = "SampleWebAppContainer"
+scheduling_policy = "default"
+image = "./Dockerfile"
+image_build_context = "."
+instance_type = "standard-1"
+max_instances = 5
+
+[[durable_objects.bindings]]
+name = "SAMPLE_WEBAPP"
+class_name = "SampleWebAppContainer"
+
+[exports.SampleWebAppContainer]
+type = "durable-object"
+storage = "sqlite"
